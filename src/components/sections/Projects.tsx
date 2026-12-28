@@ -44,8 +44,9 @@ export function Projects() {
             transition={{ duration: 0.8, delay: 0.2 }}
           />
           <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto px-4">
-            A collection of projects that showcase my passion for building
-            efficient, creative, and practical solutions
+            From a restaurant ordering system to a PDF question-and-answering
+            app, these are projects I&apos;ve built while exploring full-stack
+            development.
           </p>
         </motion.div>
 
@@ -67,14 +68,6 @@ export function Projects() {
                 <CardHeader className="pb-3">
                   <CardTitle className="group-hover:text-primary transition-colors flex items-center gap-2 text-lg sm:text-xl">
                     {project.title}
-                    <motion.span
-                      initial={{ opacity: 0, x: -10 }}
-                      whileInView={{ opacity: 0 }}
-                      whileHover={{ opacity: 1, x: 0 }}
-                      className="text-base sm:text-xl"
-                    >
-                      ✨
-                    </motion.span>
                   </CardTitle>
                   <CardDescription className="line-clamp-2 text-xs sm:text-sm">
                     {project.description}

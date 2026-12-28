@@ -8,9 +8,9 @@ import Script from "next/script";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Sulav Neupane | Full Stack Developer",
+  title: "Sulav Neupane | Software Developer",
   description:
-    "Full Stack Developer from Nepal specializing in React, Next.js, TypeScript, Node.js & Django. Building modern web applications. Available for projects.",
+    "Sulav Neupane is a software developer in Nepal who builds web applications and is growing his focus on backend engineering, APIs, and databases.",
   keywords: [
     "Sulav Neupane",
     "Full Stack Developer",
@@ -64,24 +64,24 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "https://www.sulav-neupane.com.np",
-    title: "Sulav Neupane - Full Stack Developer",
+    title: "Sulav Neupane | Software Developer",
     description:
-      "Full Stack Developer specializing in React, Next.js, TypeScript, Node.js & Django. Building modern web applications.",
+      "A portfolio of web applications and projects by Sulav Neupane, a software developer in Nepal.",
     siteName: "Sulav Neupane Portfolio",
     images: [
       {
         url: "https://www.sulav-neupane.com.np/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Sulav Neupane - Full Stack Web Developer Portfolio",
+        alt: "Sulav Neupane - Software Developer Portfolio",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Sulav Neupane - Full Stack Developer",
+    title: "Sulav Neupane | Software Developer",
     description:
-      "Full Stack Developer from Nepal | React, Next.js, TypeScript, Node.js, Django",
+      "Software developer in Nepal building web applications and exploring backend engineering, APIs, and databases.",
     creator: "@sulav_neupane",
     images: ["https://www.sulav-neupane.com.np/og-image.jpg"],
   },
@@ -97,8 +97,8 @@ export const metadata: Metadata = {
   other: {
     "og:image:width": "1200",
     "og:image:height": "630",
-    "og:image:alt": "Sulav Neupane - Full Stack Web Developer Portfolio",
-    "twitter:image:alt": "Sulav Neupane - Full Stack Web Developer Portfolio",
+    "og:image:alt": "Sulav Neupane - Software Developer Portfolio",
+    "twitter:image:alt": "Sulav Neupane - Software Developer Portfolio",
   },
   appleWebApp: {
     capable: true,
@@ -309,6 +309,58 @@ export default function RootLayout({
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
       <body className={inter.className} suppressHydrationWarning>
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute h-0 w-0 overflow-hidden"
+          focusable="false"
+        >
+          <defs>
+            <filter
+              id="liquid-lens"
+              x="-12%"
+              y="-12%"
+              width="124%"
+              height="124%"
+            >
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.012 0.02"
+                numOctaves="1"
+                seed="7"
+                result="gel-refraction"
+              />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="gel-refraction"
+                scale="10"
+                xChannelSelector="R"
+                yChannelSelector="G"
+              />
+            </filter>
+            <filter
+              id="liquid-lens-light"
+              x="-14%"
+              y="-14%"
+              width="128%"
+              height="128%"
+            >
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.008 0.014"
+                numOctaves="1"
+                seed="13"
+                result="light-gel-refraction"
+              />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="light-gel-refraction"
+                scale="16"
+                xChannelSelector="R"
+                yChannelSelector="G"
+              />
+            </filter>
+          </defs>
+        </svg>
         {/* Structured Data Schemas */}
         <Script
           id="local-business-schema"

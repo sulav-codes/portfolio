@@ -13,8 +13,6 @@ const navItems = [
   { label: "Contact", href: "#contact" },
 ];
 
-const EMOJI_MAP = ["✨", "🚀", "💡", "📬"] as const;
-
 // Animation variants extracted for clarity and reuse
 const backdropVariants = {
   hidden: { opacity: 0 },
@@ -186,7 +184,7 @@ export function Navigation() {
 
             {/* Desktop nav */}
             <div className="hidden md:flex items-center gap-4 lg:gap-6">
-              {navItems.map((item, index) => (
+              {navItems.map((item) => (
                 <motion.a
                   key={item.label}
                   href={item.href}
@@ -205,14 +203,6 @@ export function Navigation() {
                     whileHover={{ scaleX: 1 }}
                     transition={{ duration: 0.3 }}
                   />
-                  <motion.span
-                    className="absolute -top-1 -right-2 text-xs hidden lg:block"
-                    initial={{ opacity: 0, y: 5 }}
-                    whileHover={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    {EMOJI_MAP[index]}
-                  </motion.span>
                 </motion.a>
               ))}
               {mounted && <ThemeToggle />}
@@ -329,9 +319,6 @@ export function Navigation() {
                     ].join(" ")}
                     style={{ WebkitTapHighlightColor: "transparent" }}
                   >
-                    <span className="text-xl" aria-hidden="true">
-                      {EMOJI_MAP[index]}
-                    </span>
                     <span>{item.label}</span>
                   </motion.a>
                 ))}

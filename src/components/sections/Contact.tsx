@@ -20,7 +20,7 @@ const socialLinks = [
   {
     name: "Instagram",
     icon: LuInstagram,
-    url: "https://instagram.com/alright_.y._then",
+    url: "https://instagram.com/i_am_an_apeman",
     color: "hover:text-[#E4405F]",
   },
 ];
@@ -33,8 +33,28 @@ export function Contact() {
     >
       {/* Ambient orbs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="ambient-orb" style={{ width: '450px', height: '450px', background: 'var(--orb-2)', top: '-50px', right: '5%', animation: 'orb-drift-1 20s ease-in-out infinite' }} />
-        <div className="ambient-orb" style={{ width: '300px', height: '300px', background: 'var(--orb-3)', bottom: '0', left: '10%', animation: 'orb-drift-3 16s ease-in-out infinite' }} />
+        <div
+          className="ambient-orb"
+          style={{
+            width: "450px",
+            height: "450px",
+            background: "var(--orb-2)",
+            top: "-50px",
+            right: "5%",
+            animation: "orb-drift-1 20s ease-in-out infinite",
+          }}
+        />
+        <div
+          className="ambient-orb"
+          style={{
+            width: "300px",
+            height: "300px",
+            background: "var(--orb-3)",
+            bottom: "0",
+            left: "10%",
+            animation: "orb-drift-3 16s ease-in-out infinite",
+          }}
+        />
       </div>
       <div className="container mx-auto max-w-3xl">
         <motion.div
@@ -55,8 +75,8 @@ export function Contact() {
             transition={{ duration: 0.8, delay: 0.2 }}
           />
           <p className="text-sm sm:text-base text-muted-foreground px-4">
-            Have a project in mind or just want to chat about tech, movies, or
-            photography? I&#39;d love to hear from you!
+            If you want to discuss a project or talk about technology, films,
+            or photography, send me an email.
           </p>
         </motion.div>
 
@@ -79,7 +99,7 @@ export function Contact() {
               className="text-sm sm:text-base md:text-lg px-4 sm:px-6 md:px-8 py-4 sm:py-5 group relative overflow-hidden w-full sm:w-auto"
             >
               <a
-                href="mailto:sulavneupane1905@gmail.com"
+                href="mailto:contact@sulav-neupane.com.np"
                 className="flex items-center justify-center"
               >
                 <motion.div
@@ -89,7 +109,7 @@ export function Contact() {
                   transition={{ duration: 0.5 }}
                 />
                 <LuSend className="mr-2 h-4 w-4 sm:h-5 sm:w-5 group-hover:rotate-45 transition-transform duration-300" />
-                <span className="truncate">sulavneupane1905@gmail.com</span>
+                <span className="truncate">contact@sulav-neupane.com.np</span>
               </a>
             </Button>
           </motion.div>

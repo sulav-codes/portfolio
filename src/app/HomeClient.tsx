@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { motion } from "framer-motion";
 import dynamic from "next/dynamic";
 import { Navigation } from "@/components/Navigation";
@@ -63,6 +64,108 @@ const SocialShare = dynamic(
 );
 
 export default function HomeClient() {
+  useEffect(() => {
+    let activeSurface: HTMLElement | null = null;
+    let pendingPointer: {
+      target: EventTarget | null;
+      clientX: number;
+      clientY: number;
+    } | null = null;
+    let frame: number | null = null;
+
+    const resetSurface = () => {
+      if (!activeSurface) return;
+      activeSurface.style.removeProperty("--glass-light-x");
+      activeSurface.style.removeProperty("--glass-light-y");
+      activeSurface.style.removeProperty("--glass-hue");
+      activeSurface = null;
+    };
+
+    const clearPointer = () => {
+      pendingPointer = null;
+      resetSurface();
+      if (frame !== null) {
+        window.cancelAnimationFrame(frame);
+        frame = null;
+      }
+    };
+
+    const updateHighlight = () => {
+      frame = null;
+      if (!pendingPointer) return;
+
+      const { target, clientX, clientY } = pendingPointer;
+      const element =
+        target instanceof Element
+          ? target.closest<HTMLElement>(
+              ".glass, .glass-deep, .glass-nav, .glass-badge",
+            )
+          : null;
+      pendingPointer = null;
+
+      if (element !== activeSurface) {
+        resetSurface();
+        activeSurface = element;
+      }
+      if (!element) return;
+
+      const bounds = element.getBoundingClientRect();
+      if (bounds.width === 0 || bounds.height === 0) return;
+
+      const x = Math.min(1, Math.max(0, (clientX - bounds.left) / bounds.width));
+      const y = Math.min(1, Math.max(0, (clientY - bounds.top) / bounds.height));
+      const hue = 196 + x * 35;
+
+      element.style.setProperty("--glass-light-x", `${(x * 100).toFixed(1)}%`);
+      element.style.setProperty("--glass-light-y", `${(y * 100).toFixed(1)}%`);
+      element.style.setProperty("--glass-hue", `${hue}`);
+    };
+
+    const handlePointerPosition = (event: PointerEvent) => {
+      pendingPointer = {
+        target: event.target,
+        clientX: event.clientX,
+        clientY: event.clientY,
+      };
+      if (frame === null) {
+        frame = window.requestAnimationFrame(updateHighlight);
+      }
+    };
+
+    const handlePointerEnd = (event: PointerEvent) => {
+      if (event.pointerType === "touch") clearPointer();
+    };
+
+    const handlePointerOut = (event: PointerEvent) => {
+      if (event.relatedTarget === null) clearPointer();
+    };
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    document.addEventListener("pointermove", handlePointerPosition, {
+      passive: true,
+    });
+    document.addEventListener("pointerdown", handlePointerPosition, {
+      passive: true,
+    });
+    document.addEventListener("pointerout", handlePointerOut);
+    document.addEventListener("pointerup", handlePointerEnd);
+    document.addEventListener("pointercancel", handlePointerEnd);
+    window.addEventListener("blur", clearPointer);
+
+    return () => {
+      document.removeEventListener("pointermove", handlePointerPosition);
+      document.removeEventListener("pointerdown", handlePointerPosition);
+      document.removeEventListener("pointerout", handlePointerOut);
+      document.removeEventListener("pointerup", handlePointerEnd);
+      document.removeEventListener("pointercancel", handlePointerEnd);
+      window.removeEventListener("blur", clearPointer);
+      clearPointer();
+    };
+  }, []);
+
   return (
     <>
       <SEO />

@@ -12,7 +12,6 @@ import {
   LuGithub,
   LuLinkedin,
   LuMail,
-  LuSparkles,
   LuRocket,
 } from "react-icons/lu";
 import { Button } from "@/components/ui/button";
@@ -337,18 +336,6 @@ export function Hero({ allowAmbientEffects = true }: HeroProps) {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="flex-1 space-y-3 sm:space-y-4 md:space-y-6 lg:space-y-8 text-center lg:text-left w-full lg:max-w-2xl"
           >
-            {/* Badge */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-            >
-              <span className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 md:px-4 py-1 sm:py-1.5 md:py-2 rounded-full glass-badge text-primary text-[10px] sm:text-xs md:text-sm font-medium">
-                <LuSparkles className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4" />
-                Available for opportunities
-              </span>
-            </motion.div>
-
             {/* Main heading with gradient */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -426,7 +413,7 @@ export function Hero({ allowAmbientEffects = true }: HeroProps) {
               >
                 <div className="h-0.5 sm:h-1 w-8 sm:w-10 md:w-12 bg-primary rounded-full" />
                 <h2 className="text-base sm:text-lg md:text-xl lg:text-2xl xl:text-3xl font-semibold text-muted-foreground">
-                  Full-Stack Developer
+                  Software Developer
                 </h2>
               </motion.div>
             </motion.div>
@@ -438,9 +425,9 @@ export function Hero({ allowAmbientEffects = true }: HeroProps) {
               transition={{ duration: 0.2, delay: 0.1 }}
               className="text-xs sm:text-sm md:text-base lg:text-lg text-muted-foreground leading-relaxed max-w-xl mx-auto lg:mx-0 px-4 sm:px-0"
             >
-              Building innovative web applications with modern technologies.
-              Passionate about creating seamless user experiences and writing
-              clean, efficient code.
+              I build web applications and enjoy learning how their parts fit
+              together. I&apos;m especially interested in backend engineering,
+              from APIs and authentication to databases.
             </motion.p>
 
             {/* Tech stack highlights */}
@@ -478,7 +465,7 @@ export function Hero({ allowAmbientEffects = true }: HeroProps) {
                 className="group text-xs sm:text-sm md:text-base w-full sm:w-auto h-10 sm:h-11 md:h-12"
               >
                 <LuRocket className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4 md:h-5 md:w-5 group-hover:translate-x-1 transition-transform" />
-                Explore My Work
+                See my projects
               </Button>
               <Button
                 size="lg"
@@ -487,7 +474,7 @@ export function Hero({ allowAmbientEffects = true }: HeroProps) {
                 className="group text-xs sm:text-sm md:text-base w-full sm:w-auto h-10 sm:h-11 md:h-12"
               >
                 <LuMail className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4 md:h-5 md:w-5 group-hover:scale-110 transition-transform" />
-                Let&apos;s Connect
+                Get in touch
               </Button>
             </motion.div>
 
