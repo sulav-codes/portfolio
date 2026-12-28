@@ -115,11 +115,34 @@ export function About() {
   };
 
   return (
-    <section id="about" className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 overflow-hidden">
+    <section
+      id="about"
+      className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 overflow-hidden"
+    >
       {/* Section ambient orbs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="ambient-orb" style={{ width: '400px', height: '400px', background: 'var(--orb-3)', top: '10%', right: '-80px', animation: 'orb-drift-2 20s ease-in-out infinite' }} />
-        <div className="ambient-orb" style={{ width: '350px', height: '350px', background: 'var(--orb-4)', bottom: '5%', left: '-60px', animation: 'orb-drift-1 24s ease-in-out infinite' }} />
+        <div
+          className="ambient-orb"
+          style={{
+            width: "400px",
+            height: "400px",
+            background: "var(--orb-3)",
+            top: "10%",
+            right: "-80px",
+            animation: "orb-drift-2 20s ease-in-out infinite",
+          }}
+        />
+        <div
+          className="ambient-orb"
+          style={{
+            width: "350px",
+            height: "350px",
+            background: "var(--orb-4)",
+            bottom: "5%",
+            left: "-60px",
+            animation: "orb-drift-1 24s ease-in-out infinite",
+          }}
+        />
       </div>
       <div className="container mx-auto max-w-6xl">
         {/* Header */}
@@ -133,6 +156,9 @@ export function About() {
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4">
             About Me
           </h2>
+          <p className="text-sm sm:text-base md:text-lg text-muted-foreground leading-relaxed text-center">
+            Wazzzzzuppppppp!!!
+          </p>
           <motion.div
             className="w-16 sm:w-20 h-1 bg-linear-to-r from-primary to-primary/50 mx-auto rounded-full"
             initial={{ width: 0 }}
@@ -145,17 +171,18 @@ export function About() {
         {/* Description */}
         <div className="max-w-3xl mx-auto mb-12 sm:mb-16">
           <p className="text-sm sm:text-base md:text-lg text-muted-foreground leading-relaxed text-center mb-4 sm:mb-6">
-            I&#39;m just a guy who loves building, fixing and exploring stuffs. I
-            like to keep things simple and organized. I&#39;m excited to continue
-            learning and growing as a developer, and to contribute to projects
-            that make a positive impact.
+            I&#39;m just a guy who loves building, fixing and exploring stuffs.
+            I like to keep things simple and organized. I&#39;m excited to
+            continue learning and growing as a developer, and to contribute to
+            projects that make a positive impact.
           </p>
           <p className="text-sm sm:text-base md:text-lg text-muted-foreground leading-relaxed text-center">
-            Outside of coding, I&#39;m usually lost in music, films, photography, or
-            random deep dives into ideas that don&#39;t have immediate answers. I
-            don&#39;t like staying on the surface of anything for too long. I&#39;m
-            still figuring things out, building, experimenting, and improving as
-            I go. <br /> That&#39;s kind of the whole point!!!
+            Other than coding stuffs, I&#39;m into music, movies,
+            photography, or random deep dives into ideas that don&#39;t have
+            immediate answers. I don&#39;t like staying on the surface of
+            anything for too long. I&#39;m still figuring things out, building,
+            experimenting, and improving as I go. <br /> That&#39;s kind of the
+            whole point!!!
           </p>
         </div>
 

@@ -65,7 +65,7 @@ export function Contact() {
           className="text-center mb-12 sm:mb-16"
         >
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4">
-            Let&#39;s Connect
+            Wanna Connect?
           </h2>
           <motion.div
             className="w-16 sm:w-20 h-1 bg-linear-to-r from-primary to-primary/50 mx-auto rounded-full mb-4 sm:mb-6"
@@ -75,8 +75,8 @@ export function Contact() {
             transition={{ duration: 0.8, delay: 0.2 }}
           />
           <p className="text-sm sm:text-base text-muted-foreground px-4">
-            If you want to discuss a project or talk about technology, films,
-            or photography, send me an email.
+            If you want to discuss a project or talk about technology, movies or
+            music, just feel free to ping me.
           </p>
         </motion.div>
 
@@ -167,11 +167,13 @@ export function Contact() {
               animate={{ y: [0, -2, 0] }}
               transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
             >
-              📍 Currently based in{" "}
-              <span className="text-foreground font-semibold">Nepal</span>
+              In case,{" "}
+              <span className="text-foreground font-semibold">
+                I don&apos;t see ya
+              </span>
             </motion.p>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              Open to{" "}
+              Good Afternoon, Good Evening and{" "}
               <motion.span
                 className="text-primary font-semibold inline-block"
                 animate={{ scale: [1, 1.05, 1] }}
@@ -181,9 +183,9 @@ export function Contact() {
                   ease: "easeInOut",
                 }}
               >
-                remote opportunities
+                Good Night
               </motion.span>{" "}
-              worldwide
+              !!!
             </p>
           </motion.div>
         </motion.div>

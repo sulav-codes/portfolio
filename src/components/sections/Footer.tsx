@@ -17,7 +17,9 @@ export function Footer() {
         <div className="flex flex-col sm:flex-row justify-between items-center gap-6 sm:gap-4">
           <p className="text-xs sm:text-sm text-muted-foreground flex flex-wrap items-center justify-center sm:justify-start gap-2 text-center sm:text-left">
             <span className="whitespace-nowrap">
-              © {new Date().getFullYear()} Sulav Neupane.
+              Pleased to meet you! 
+              <br />
+              Hope you guess my name!!
             </span>
           </p>
 
