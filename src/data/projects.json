@@ -2,7 +2,7 @@
   {
     "id": 1,
     "title": "Smart QR Menu System(FyattaQR)",
-    "description": "Digital menu system with QR code integration for restaurants, allowing contactless ordering with payment and real-time menu management",
+    "description": "Restaurant menu with QR ordering, payment support, and real-time menu management.",
     "techStack": ["Next.js", "Express.js", "PostgreSQL", "Socket.io", "Docker", "Tailwind CSS", "GitHub Actions", "Joi"],
     "liveUrl": "https://fyatta-qr.vercel.app/",
     "githubUrl": "https://github.com/sulav-codes/fyatta-qr"
@@ -10,7 +10,7 @@
   {
     "id": 2,
     "title": "Talking PDF",
-    "description": "A modern, full-stack RAG (Retrieval Augmented Generation) application that lets you chat with your PDF documents using AI. Upload PDFs, ask questions, and get accurate answers powered by Groq's Free model.",
+    "description": "RAG app for asking questions about uploaded PDFs, built with FastAPI, Groq, and Pinecone.",
     "techStack": ["Next.js", "FastAPI", "Groq API", "Pinecone", "Tailwind CSS"],
     "liveUrl": "https://talking-pdf-sable.vercel.app/",
     "githubUrl": "https://github.com/sulav-codes/talking-pdf"
@@ -18,7 +18,7 @@
   {
     "id": 3,
     "title": "Kaushal - Skill Management Platform",
-    "description": "Platform for managing and showcasing professional skills, connecting learners with opportunities",
+    "description": "Platform for managing and showcasing skills, and connecting learners with opportunities.",
     "techStack": ["Tailwind CSS", "React", "Node.js", "Express", "MySQL"],
     "liveUrl": null,
     "githubUrl": "https://github.com/sulav-codes/Kaushal"
@@ -26,7 +26,7 @@
   {
     "id": 4,
     "title": "Blog Platform",
-    "description": "Full-featured blogging platform with user authentication, rich text editor, and content management",
+    "description": "Blog platform with user authentication, a rich-text editor, and content management.",
     "techStack": ["JavaScript", "Node.js", "Express", "MySQL", "EJS"],
     "liveUrl": null,
     "githubUrl": "https://github.com/sulav-codes/blog_platform"
@@ -34,7 +34,7 @@
   {
     "id": 5,
     "title": "e-Sewa Payment Integration",
-    "description": "PHP implementation for integrating eSewa payment gateway in web applications for secure online transactions",
+    "description": "PHP example for integrating eSewa payments in web applications.",
     "techStack": ["PHP", "MySQL", "JavaScript", "HTML/CSS"],
     "liveUrl": null,
     "githubUrl": "https://github.com/sulav-codes/EsewaIntegration"
@@ -42,7 +42,7 @@
   {
     "id": 6,
     "title": "Mental Health Support Platform",
-    "description": "Web platform providing mental health resources, support groups, and professional consultation services",
+    "description": "Web platform with mental health resources, support groups, and professional consultations.",
     "techStack": ["PHP", "MySQL", "JavaScript", "HTML/CSS"],
     "liveUrl": null,
     "githubUrl": "https://github.com/sulav-codes/Mental-Health-Support-Platform"
@@ -50,7 +50,7 @@
   {
     "id": 7,
     "title": "Admin Dashboard",
-    "description": "Responsive admin dashboard with analytics, user management, and data visualization capabilities",
+    "description": "Admin dashboard with analytics, user management, and data visualizations.",
     "techStack": ["Vite", "React", "Chart.js", "Tailwind CSS"],
     "liveUrl": null,
     "githubUrl": "https://github.com/sulav-codes/Admin_Dashboard"
