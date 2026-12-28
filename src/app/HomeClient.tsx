@@ -75,13 +75,7 @@ export default function HomeClient() {
       >
         <Navigation />
         <Hero />
-        <motion.div
-          className="relative"
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.7, delay: 0.2 }}
-        >
+        <motion.div className="relative">
           <About />
         </motion.div>
         <motion.div

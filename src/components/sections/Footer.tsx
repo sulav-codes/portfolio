@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { LuArrowUp, LuHeart } from "react-icons/lu";
+import { LuArrowUp } from "react-icons/lu";
 import { Button } from "@/components/ui/button";
 
 export function Footer() {
@@ -22,23 +22,6 @@ export function Footer() {
           >
             <span className="whitespace-nowrap">
               © {new Date().getFullYear()} Sulav Neupane.
-            </span>
-            <span className="flex items-center gap-2 whitespace-nowrap">
-              Built with
-              <motion.span
-                animate={{
-                  scale: [1, 1.3, 1],
-                }}
-                transition={{
-                  duration: 0.8,
-                  repeat: Infinity,
-                  repeatDelay: 1,
-                }}
-                className="inline-block"
-              >
-                <LuHeart className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-red-500 text-red-500" />
-              </motion.span>
-              and Next.js
             </span>
           </motion.p>
 

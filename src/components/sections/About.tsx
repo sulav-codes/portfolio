@@ -63,6 +63,21 @@ const skills = [
   { category: "Tools", items: ["Git", "Postman", "VS Code", "Figma", "Linux"] },
 ];
 
+const skillCardVariants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.05 } },
+};
+
+const skillChipVariants = {
+  hidden: { opacity: 0, scale: 0.8, y: 20 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: { duration: 0.4, type: "spring" as const, stiffness: 200 },
+  },
+};
+
 export function About() {
   const spotifyPlaylistUrl =
     "https://open.spotify.com/playlist/2QIJzGympUS3x9xJwLNrj8?si=afa93f40b0fd43ce";
@@ -128,13 +143,7 @@ export function About() {
         </motion.div>
 
         {/* Description */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="max-w-3xl mx-auto mb-12 sm:mb-16"
-        >
+        <div className="max-w-3xl mx-auto mb-12 sm:mb-16">
           <p className="text-sm sm:text-base md:text-lg text-muted-foreground leading-relaxed text-center mb-4 sm:mb-6">
             I&#39;m just a guy who loves building, fixing and exploring stuffs. I
             like to keep things simple and organized. I&#39;m excited to continue
@@ -148,29 +157,23 @@ export function About() {
             still figuring things out, building, experimenting, and improving as
             I go. <br /> That&#39;s kind of the whole point!!!
           </p>
-        </motion.div>
+        </div>
 
         {/* Skills Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="mb-12 sm:mb-16"
-        >
+        <div className="mb-12 sm:mb-16">
           <h3 className="text-xl sm:text-2xl font-semibold text-center mb-6 sm:mb-8">
             Tech Stack
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-            {skills.map((skill, index) => (
+            {skills.map((skill) => (
               <motion.div
                 key={skill.category}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: 0.1 * index }}
                 whileHover={{ scale: 1.03, y: -5 }}
-                className="glass glass-interactive rounded-2xl p-4 sm:p-6 glass-shimmer group"
+                variants={skillCardVariants}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                className="glass glass-interactive tech-stack-card rounded-2xl p-4 sm:p-6 group"
               >
                 <motion.h4
                   className="text-base sm:text-lg font-semibold mb-3 sm:mb-4 text-primary"
@@ -180,14 +183,11 @@ export function About() {
                   {skill.category}
                 </motion.h4>
                 <div className="flex flex-wrap gap-2">
-                  {skill.items.map((item, i) => (
+                  {skill.items.map((item) => (
                     <motion.span
                       key={item}
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: 0.05 * i }}
-                      className="text-xs sm:text-sm px-2 sm:px-3 py-1 glass-badge rounded-full hover:border-primary/50 hover:bg-primary/10 transition-all cursor-default"
+                      variants={skillChipVariants}
+                      className="tech-skill-chip text-xs sm:text-sm px-2 sm:px-3 py-1 glass-badge rounded-full hover:border-primary/50 hover:bg-primary/10 transition-all cursor-default"
                     >
                       {item}
                     </motion.span>
@@ -196,7 +196,7 @@ export function About() {
               </motion.div>
             ))}
           </div>
-        </motion.div>
+        </div>
 
         {/* Interests */}
         <motion.div

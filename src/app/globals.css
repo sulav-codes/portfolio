@@ -795,3 +795,77 @@ header {
     transform: translateX(calc(var(--ts) * 26px)) rotate(360deg);
   }
 }
+
+.tech-stack-card {
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+}
+
+.tech-skill-chip {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.snowfall-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snowflake {
+  position: absolute;
+  top: -5vh;
+  left: var(--left);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 4px rgba(191, 219, 254, 0.75);
+  animation: snowfall var(--speed) linear infinite;
+  animation-delay: var(--delay);
+}
+
+@keyframes snowfall {
+  from {
+    transform: translate3d(var(--left-ini), 0, 0);
+  }
+  to {
+    transform: translate3d(var(--left-end), 110vh, 0);
+  }
+}
+
+.liquid-glow {
+  position: fixed;
+  z-index: 50;
+  width: 10rem;
+  height: 10rem;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 38% 38%,
+    rgba(255, 255, 255, 0.9) 0%,
+    hsl(var(--primary) / 0.75) 24%,
+    hsl(280 90% 65% / 0.45) 50%,
+    transparent 74%
+  );
+  filter: blur(9px);
+  mix-blend-mode: screen;
+  animation: liquid-glow 900ms ease-out forwards;
+}
+
+@keyframes liquid-glow {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(0.15) rotate(0deg);
+    border-radius: 42% 58% 64% 36% / 46% 52% 48% 54%;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(1.6) rotate(140deg);
+    border-radius: 58% 42% 39% 61% / 55% 43% 57% 45%;
+  }
+}
