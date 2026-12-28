@@ -17,7 +17,7 @@ import {
   useMotionValue,
 } from "framer-motion";
 import { createPortal } from "react-dom";
-import { LuMenu, LuX } from "react-icons/lu";
+import { LuMenu, LuPlane, LuX } from "react-icons/lu";
 import { Button } from "@/components/ui/button";
 import { smoothScrollToId } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -40,7 +40,16 @@ type LogoPointerDrag = {
   moved: boolean;
 };
 
+type PlaneFogStamp = {
+  x: number;
+  y: number;
+  angle: number;
+  createdAt: number;
+};
+
 const LOGO_MAGNET_RADIUS = 88;
+const PLANE_FOG_SPACING = 12;
+const PLANE_FOG_LIFETIME = 1050;
 
 // Animation variants extracted for clarity and reuse
 const backdropVariants = {
@@ -83,6 +92,72 @@ const navItemVariants = {
   }),
 };
 
+const createRainbowFogSprite = (isDark: boolean) => {
+  const sprite = document.createElement("canvas");
+  sprite.width = 128;
+  sprite.height = 64;
+  const context = sprite.getContext("2d");
+  if (!context) return null;
+
+  const puffs = [
+    { x: 12, y: 34, radiusX: 26, radiusY: 19, hue: 344 },
+    { x: 32, y: 26, radiusX: 29, radiusY: 20, hue: 292 },
+    { x: 55, y: 34, radiusX: 32, radiusY: 22, hue: 238 },
+    { x: 78, y: 27, radiusX: 31, radiusY: 20, hue: 190 },
+    { x: 101, y: 34, radiusX: 29, radiusY: 19, hue: 132 },
+    { x: 119, y: 29, radiusX: 24, radiusY: 18, hue: 44 },
+  ];
+
+  for (const puff of puffs) {
+    context.save();
+    context.beginPath();
+    context.ellipse(
+      puff.x,
+      puff.y,
+      puff.radiusX,
+      puff.radiusY,
+      0,
+      0,
+      Math.PI * 2,
+    );
+    context.clip();
+
+    const color = context.createRadialGradient(
+      puff.x,
+      puff.y,
+      0,
+      puff.x,
+      puff.y,
+      puff.radiusX,
+    );
+    color.addColorStop(
+      0,
+      `hsla(${puff.hue}, 100%, ${isDark ? 78 : 62}%, ${isDark ? 0.74 : 0.62})`,
+    );
+    color.addColorStop(
+      0.48,
+      `hsla(${puff.hue}, 96%, ${isDark ? 74 : 58}%, ${isDark ? 0.5 : 0.4})`,
+    );
+    color.addColorStop(1, `hsla(${puff.hue}, 100%, 70%, 0)`);
+    context.fillStyle = color;
+    context.fillRect(
+      puff.x - puff.radiusX,
+      puff.y - puff.radiusY,
+      puff.radiusX * 2,
+      puff.radiusY * 2,
+    );
+    context.restore();
+  }
+
+  const pearl = context.createRadialGradient(62, 31, 0, 62, 31, 34);
+  pearl.addColorStop(0, `rgba(255, 255, 255, ${isDark ? 0.3 : 0.26})`);
+  pearl.addColorStop(1, "rgba(255, 255, 255, 0)");
+  context.fillStyle = pearl;
+  context.fillRect(22, 0, 80, 64);
+
+  return sprite;
+};
+
 export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -95,7 +170,13 @@ export function Navigation() {
   const logoCopyX = useMotionValue(0);
   const logoCopyY = useMotionValue(0);
   const logoSourceRef = useRef<HTMLDivElement>(null);
+  const planeSourceRef = useRef<HTMLSpanElement>(null);
+  const planeFogCanvasRef = useRef<HTMLCanvasElement>(null);
+  const planeFogStamps = useRef<PlaneFogStamp[]>([]);
+  const planeFogFrame = useRef<number | null>(null);
+  const schedulePlaneFogFrame = useRef<(() => void) | null>(null);
   const logoPointerDrag = useRef<LogoPointerDrag | null>(null);
+  const lastFogPoint = useRef<{ x: number; y: number } | null>(null);
   const draggedLogo = useRef(false);
   const ignoreNextLogoClick = useRef(false);
   const ignoreNextCopyClick = useRef(false);
@@ -109,9 +190,10 @@ export function Navigation() {
   const logoResetGeneration = useRef(0);
 
   const resetLogo = useCallback(() => {
-    const sourceBounds = logoSourceRef.current?.getBoundingClientRect();
+    const sourceBounds = planeSourceRef.current?.getBoundingClientRect();
     if (!sourceBounds || !hasLogoCopy) return;
     const generation = ++logoResetGeneration.current;
+    lastFogPoint.current = null;
     const finishReset = () => {
       if (logoResetGeneration.current !== generation) return;
       setHasLogoCopy(false);
@@ -151,19 +233,60 @@ export function Navigation() {
     width: number,
     height: number,
   ) => {
-    const sourceBounds = logoSourceRef.current?.getBoundingClientRect();
+    const sourceBounds = planeSourceRef.current?.getBoundingClientRect();
     if (!sourceBounds) return;
     const distance = Math.hypot(
       left + width / 2 - (sourceBounds.left + sourceBounds.width / 2),
       top + height / 2 - (sourceBounds.top + sourceBounds.height / 2),
     );
-    setIsLogoNearOrigin(distance <= LOGO_MAGNET_RADIUS);
+    const isNearOrigin = distance <= LOGO_MAGNET_RADIUS;
+    if (isLogoNearOrigin !== isNearOrigin) {
+      setIsLogoNearOrigin(isNearOrigin);
+    }
+  };
+
+  const emitPlaneFog = (x: number, y: number) => {
+    const previous = lastFogPoint.current;
+    if (!previous) {
+      lastFogPoint.current = { x, y };
+      return;
+    }
+
+    const deltaX = x - previous.x;
+    const deltaY = y - previous.y;
+    const distance = Math.hypot(deltaX, deltaY);
+    const availableCount = Math.floor(distance / PLANE_FOG_SPACING);
+    if (availableCount < 1) return;
+    const stampCount = Math.min(availableCount, 8);
+    const spacing =
+      availableCount > stampCount ? distance / stampCount : PLANE_FOG_SPACING;
+    const angle = Math.atan2(deltaY, deltaX);
+    const now = performance.now();
+
+    for (let index = 1; index <= stampCount; index += 1) {
+      const progress = (index * spacing) / distance;
+      planeFogStamps.current.push({
+        x: previous.x + deltaX * progress,
+        y: previous.y + deltaY * progress,
+        angle,
+        createdAt: now,
+      });
+    }
+
+    lastFogPoint.current = {
+      x,
+      y,
+    };
+    if (planeFogStamps.current.length > 36) {
+      planeFogStamps.current.splice(0, planeFogStamps.current.length - 36);
+    }
+    schedulePlaneFogFrame.current?.();
   };
 
   const moveLogoCopyBy = (x: number, y: number) => {
-    const sourceBounds = logoSourceRef.current?.getBoundingClientRect();
-    const width = hasLogoCopy ? logoCopySize.width : sourceBounds?.width ?? 40;
-    const height = hasLogoCopy ? logoCopySize.height : sourceBounds?.height ?? 40;
+    const sourceBounds = planeSourceRef.current?.getBoundingClientRect();
+    const width = hasLogoCopy ? logoCopySize.width : sourceBounds?.width ?? 24;
+    const height = hasLogoCopy ? logoCopySize.height : sourceBounds?.height ?? 24;
     const left = hasLogoCopy ? logoCopyX.get() : sourceBounds?.left ?? 0;
     const top = hasLogoCopy ? logoCopyY.get() : sourceBounds?.top ?? 0;
     const position = clampLogoCopyPosition(left + x, top + y, width, height);
@@ -226,12 +349,19 @@ export function Navigation() {
     fromCopy: boolean,
   ) => {
     if (event.button !== 0 || !event.isPrimary) return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const sourceBounds =
-      logoSourceRef.current?.getBoundingClientRect() ?? bounds;
+    const bounds = fromCopy
+      ? event.currentTarget.getBoundingClientRect()
+      : planeSourceRef.current?.getBoundingClientRect() ??
+        event.currentTarget.getBoundingClientRect();
     logoResetGeneration.current += 1;
     logoCopyX.stop();
     logoCopyY.stop();
+    planeFogStamps.current.length = 0;
+    lastFogPoint.current = {
+      x: bounds.left + bounds.width / 2,
+      y: bounds.top + bounds.height / 2,
+    };
+    schedulePlaneFogFrame.current?.();
     logoPointerDrag.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
@@ -264,6 +394,7 @@ export function Navigation() {
       setLogoCopySize({ width: drag.width, height: drag.height });
       setHasLogoCopy(true);
       setIsLogoSourceFaded(true);
+      setIsLogoCopyDragging(true);
     }
 
     const position = clampLogoCopyPosition(
@@ -274,8 +405,11 @@ export function Navigation() {
     );
     logoCopyX.set(position.x);
     logoCopyY.set(position.y);
+    emitPlaneFog(
+      position.x + drag.width / 2,
+      position.y + drag.height / 2,
+    );
     updateLogoMagnet(position.x, position.y, drag.width, drag.height);
-    setIsLogoCopyDragging(true);
   };
 
   const handleLogoPointerUp = (event: ReactPointerEvent<HTMLElement>) => {
@@ -285,12 +419,13 @@ export function Navigation() {
     setIsLogoCopyDragging(false);
 
     if (drag.moved) {
+      lastFogPoint.current = null;
       if (dragClickTimer.current !== null) window.clearTimeout(dragClickTimer.current);
       dragClickTimer.current = window.setTimeout(() => {
         draggedLogo.current = false;
         dragClickTimer.current = null;
       }, 180);
-      const sourceBounds = logoSourceRef.current?.getBoundingClientRect();
+      const sourceBounds = planeSourceRef.current?.getBoundingClientRect();
       if (sourceBounds) {
         const distance = Math.hypot(
           logoCopyX.get() + drag.width / 2 - (sourceBounds.left + sourceBounds.width / 2),
@@ -335,6 +470,7 @@ export function Navigation() {
     if (!drag || drag.pointerId !== event.pointerId) return;
     logoPointerDrag.current = null;
     draggedLogo.current = false;
+    lastFogPoint.current = null;
     setIsLogoCopyDragging(false);
     lastTouchTap.current = null;
   };
@@ -385,6 +521,128 @@ export function Navigation() {
     const frame = requestAnimationFrame(() => setMounted(true));
     return () => cancelAnimationFrame(frame);
   }, []);
+
+  useEffect(() => {
+    if (!mounted || !hasLogoCopy) return;
+    const canvas = planeFogCanvasRef.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
+
+    const lightFog = createRainbowFogSprite(false);
+    const darkFog = createRainbowFogSprite(true);
+    if (!lightFog || !darkFog) return;
+    let previousBounds: {
+      left: number;
+      top: number;
+      right: number;
+      bottom: number;
+    } | null = null;
+
+    const resizeCanvas = () => {
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(window.innerWidth * pixelRatio);
+      canvas.height = Math.round(window.innerHeight * pixelRatio);
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      previousBounds = null;
+    };
+
+    const drawTrail = () => {
+      planeFogFrame.current = null;
+      if (previousBounds) {
+        context.clearRect(
+          previousBounds.left - 2,
+          previousBounds.top - 2,
+          previousBounds.right - previousBounds.left + 4,
+          previousBounds.bottom - previousBounds.top + 4,
+        );
+      }
+      const now = performance.now();
+      const isDark = document.documentElement.classList.contains("dark");
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      const lifetime = reduceMotion
+        ? PLANE_FOG_LIFETIME * 0.35
+        : PLANE_FOG_LIFETIME;
+      let nextBounds: typeof previousBounds = null;
+      context.globalCompositeOperation = isDark ? "screen" : "source-over";
+
+      for (let index = 0; index < planeFogStamps.current.length; ) {
+        const stamp = planeFogStamps.current[index];
+        if (!stamp) {
+          planeFogStamps.current.splice(index, 1);
+          continue;
+        }
+        const progress = (now - stamp.createdAt) / lifetime;
+        if (progress >= 1) {
+          planeFogStamps.current.splice(index, 1);
+          continue;
+        }
+
+        const drift = reduceMotion ? 0 : progress * 14;
+        const scale = reduceMotion ? 1 : 0.9 + progress * 0.4;
+        const x = stamp.x - Math.cos(stamp.angle) * drift;
+        const y = stamp.y - Math.sin(stamp.angle) * drift;
+        context.save();
+        context.globalAlpha = Math.pow(1 - progress, 0.75) * 0.94;
+        context.translate(x, y);
+        context.rotate(stamp.angle);
+        context.scale(scale, scale);
+        context.drawImage(
+          isDark ? darkFog : lightFog,
+          -68,
+          -34,
+          136,
+          68,
+        );
+        context.restore();
+
+        const extent = Math.hypot(68, 34) * scale + 2;
+        if (!nextBounds) {
+          nextBounds = {
+            left: x - extent,
+            top: y - extent,
+            right: x + extent,
+            bottom: y + extent,
+          };
+        } else {
+          nextBounds.left = Math.min(nextBounds.left, x - extent);
+          nextBounds.top = Math.min(nextBounds.top, y - extent);
+          nextBounds.right = Math.max(nextBounds.right, x + extent);
+          nextBounds.bottom = Math.max(nextBounds.bottom, y + extent);
+        }
+        index += 1;
+      }
+
+      previousBounds = nextBounds;
+      if (planeFogStamps.current.length > 0) {
+        planeFogFrame.current = requestAnimationFrame(drawTrail);
+      }
+    };
+
+    const scheduleDraw = () => {
+      if (planeFogFrame.current === null) {
+        planeFogFrame.current = requestAnimationFrame(drawTrail);
+      }
+    };
+    const handleResize = () => {
+      resizeCanvas();
+      scheduleDraw();
+    };
+
+    resizeCanvas();
+    schedulePlaneFogFrame.current = scheduleDraw;
+    if (planeFogStamps.current.length > 0) scheduleDraw();
+    window.addEventListener("resize", handleResize);
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      if (planeFogFrame.current !== null) {
+        cancelAnimationFrame(planeFogFrame.current);
+      }
+      planeFogFrame.current = null;
+      schedulePlaneFogFrame.current = null;
+    };
+  }, [hasLogoCopy, mounted]);
 
   useEffect(() => {
     let ticking = false;
@@ -465,9 +723,9 @@ export function Navigation() {
               href="#"
               onClick={handleLogoClick}
               onKeyDown={handleLogoKeyDown}
-              aria-label="Sulav Neupane home. Drag the SN mark to move it; double-tap or press Escape to reset."
+              aria-label="Sulav Neupane home. Drag the plane to move it; double-tap or press Escape to reset."
               aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Escape"
-              title="Drag to move; double-tap or press Escape to reset"
+              title="Drag the plane to move it; double-tap or press Escape to reset"
               draggable={false}
               className="cursor-pointer group"
               whileHover={{ scale: 1.02 }}
@@ -477,19 +735,25 @@ export function Navigation() {
                 <div className="relative">
                   <motion.div
                     ref={logoSourceRef}
-                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl glass-badge flex items-center justify-center cursor-grab active:cursor-grabbing select-none touch-none"
+                    className={`flex h-9 w-9 select-none items-center justify-center rounded-xl active:cursor-grabbing cursor-grab touch-none sm:h-10 sm:w-10 ${
+                      isLogoSourceFaded
+                        ? `plane-source-placeholder ${
+                            isLogoNearOrigin
+                              ? "plane-source-placeholder--magnetic"
+                              : ""
+                          }`
+                        : "glass-badge"
+                    }`}
                     style={{
-                      background:
-                        "linear-gradient(135deg, hsl(var(--primary) / 0.85) 0%, hsl(var(--primary) / 0.65) 100%)",
-                      boxShadow:
-                        "0 4px 20px hsl(var(--primary) / 0.35), inset 0 1px 0 rgba(255,255,255,0.35)",
+                      background: isLogoSourceFaded
+                        ? undefined
+                        : "linear-gradient(135deg, hsl(var(--primary) / 0.85) 0%, hsl(var(--primary) / 0.65) 100%)",
+                      boxShadow: isLogoSourceFaded
+                        ? undefined
+                        : "0 4px 20px hsl(var(--primary) / 0.35), inset 0 1px 0 rgba(255,255,255,0.35)",
                     }}
                     animate={{
-                      opacity: isLogoNearOrigin
-                        ? 0.72
-                        : isLogoSourceFaded
-                          ? 0.32
-                          : 1,
+                      scale: isLogoNearOrigin ? 1.05 : 1,
                     }}
                     transition={{ duration: 0.2, ease: "easeOut" }}
                     onPointerDown={(event) =>
@@ -499,13 +763,24 @@ export function Navigation() {
                     onPointerUp={handleLogoPointerUp}
                     onPointerCancel={handleLogoPointerCancel}
                     draggable={false}
-                    whileHover={{
-                      rotate: [0, -5, 5, -5, 0],
-                      transition: { duration: 0.5 },
-                    }}
                   >
-                    <span className="text-lg sm:text-xl font-bold text-white">
-                      🛩️
+                    <span
+                      ref={planeSourceRef}
+                      className={`flex h-5 w-5 items-center justify-center sm:h-6 sm:w-6 ${
+                        isLogoSourceFaded ? "text-primary" : "text-white"
+                      }`}
+                    >
+                      {isLogoSourceFaded ? (
+                        <LuPlane
+                          aria-hidden="true"
+                          className="h-full w-full"
+                          strokeWidth={2.2}
+                        />
+                      ) : (
+                        <span className="text-lg leading-none sm:text-xl">
+                          🛩️
+                        </span>
+                      )}
                     </span>
                   </motion.div>
                   <motion.div
@@ -514,7 +789,7 @@ export function Navigation() {
                       opacity: isLogoNearOrigin
                         ? 0.8
                         : isLogoSourceFaded
-                          ? 0.12
+                          ? 0.2
                           : 1,
                     }}
                     transition={{ duration: 0.2, ease: "easeOut" }}
@@ -524,26 +799,34 @@ export function Navigation() {
             </motion.a>
 
             {hasLogoCopy &&
+              mounted &&
+              typeof document !== "undefined" &&
+              createPortal(
+                <canvas
+                  ref={planeFogCanvasRef}
+                  className="plane-rainbow-wake"
+                  aria-hidden="true"
+                />,
+                document.body,
+              )}
+
+            {hasLogoCopy &&
               typeof document !== "undefined" &&
               createPortal(
                 <motion.button
                   type="button"
-                  className="glass-badge fixed left-0 top-0 z-[60] flex cursor-grab select-none items-center justify-center rounded-xl border-0 p-0 text-white active:cursor-grabbing touch-none"
+                  className="fixed left-0 top-0 z-[60] flex cursor-grab select-none items-center justify-center border-0 bg-transparent p-0 text-primary active:cursor-grabbing touch-none"
                   style={{
                     width: logoCopySize.width,
                     height: logoCopySize.height,
                     x: logoCopyX,
                     y: logoCopyY,
-                    background:
-                      "linear-gradient(135deg, hsl(var(--primary) / 0.92) 0%, hsl(var(--primary) / 0.72) 100%)",
-                    boxShadow:
-                      "0 12px 32px hsl(var(--primary) / 0.38), inset 0 1px 0 rgba(255,255,255,0.48)",
                   }}
                   animate={{
                     scale: isLogoNearOrigin
-                      ? 1
+                      ? 1.08
                       : isLogoCopyDragging
-                        ? 1.08
+                        ? 1.16
                         : 1,
                     rotate: isLogoNearOrigin
                       ? 0
@@ -552,7 +835,7 @@ export function Navigation() {
                         : 0,
                   }}
                   transition={{ type: "spring", stiffness: 360, damping: 28 }}
-                  aria-label="Detached SN copy. Double-tap to return it."
+                  aria-label="Detached plane. Double-tap to return it."
                   aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Escape"
                   onPointerDown={(event) =>
                     handleLogoPointerDown(event, true)
@@ -563,7 +846,16 @@ export function Navigation() {
                   onClick={handleLogoCopyClick}
                   onKeyDown={handleLogoCopyKeyDown}
                 >
-                  <span className="text-lg font-bold sm:text-xl">🛩️</span>
+                  <span
+                    aria-hidden="true"
+                    className="text-lg leading-none sm:text-xl"
+                    style={{
+                      filter:
+                        "drop-shadow(0 2px 6px hsl(var(--primary) / 0.45))",
+                    }}
+                  >
+                    🛩️
+                  </span>
                 </motion.button>,
                 document.body,
               )}
