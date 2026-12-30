@@ -74,7 +74,13 @@ const skillChipVariants = {
     opacity: 1,
     scale: 1,
     y: 0,
-    transition: { duration: 0.4, type: "spring" as const, stiffness: 200 },
+    transition: {
+      type: "spring" as const,
+      stiffness: 200,
+      damping: 20,
+      // A spring would overshoot and make the chip flicker as it fades in.
+      opacity: { duration: 0.3, ease: "easeOut" as const },
+    },
   },
 };
 
@@ -214,7 +220,7 @@ export function About() {
                     <motion.span
                       key={item}
                       variants={skillChipVariants}
-                      className="tech-skill-chip text-xs sm:text-sm px-2 sm:px-3 py-1 glass-badge rounded-full hover:border-primary/50 hover:bg-primary/10 transition-all cursor-default"
+                      className="tech-skill-chip text-xs sm:text-sm px-2 sm:px-3 py-1 glass-badge rounded-full hover:border-primary/50 hover:bg-primary/10 transition-colors cursor-default"
                     >
                       {item}
                     </motion.span>
