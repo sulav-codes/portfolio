@@ -243,6 +243,8 @@
 }
 
 html {
+  /* Framer Motion measures scroll position against this element. */
+  position: relative;
   scroll-behavior: smooth;
   scroll-padding-top: 4rem;
 }
@@ -946,7 +948,8 @@ header {
   -webkit-backdrop-filter: blur(12px) saturate(180%);
 }
 
-.tech-skill-chip {
+/* The card behind already blurs. This has to outrank the .glass-badge rules below. */
+:root .glass-badge.tech-skill-chip {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -993,6 +996,25 @@ header {
     backdrop-filter: blur(16px) saturate(185%) url("#liquid-lens");
     -webkit-backdrop-filter: blur(16px) saturate(185%) url("#liquid-lens");
   }
+}
+
+/* Fluid colour that follows the pointer. It is drawn in this element's colour. */
+.splash-cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  color: hsl(var(--primary));
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.dark .splash-cursor {
+  mix-blend-mode: screen;
+}
+
+.splash-cursor canvas {
+  width: 100%;
+  height: 100%;
 }
 
 .snowfall-overlay {

@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { Navigation } from "@/components/Navigation";
 import { Hero } from "@/components/sections/Hero";
 import SEO from "@/components/SEO";
+import { SplashCursor } from "@/components/SplashCursor";
 
 const About = dynamic(
   () =>
@@ -170,6 +171,7 @@ export default function HomeClient() {
     <>
       <SEO />
       <EasterEggs />
+      <SplashCursor />
       <motion.main
         initial={false}
         animate={{ opacity: 1 }}
