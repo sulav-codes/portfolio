@@ -195,7 +195,7 @@ const skyFragmentShader = `
     q = vec2(dot(q, heading), dot(q, vec2(-heading.y, heading.x)));
 
     float width = 0.0025 + 0.012 * clamp(-q.x, 0.0, 1.0);
-    float trail = smoothstep(width, 0.0, abs(q.y)) * smoothstep(-0.55, -0.02, q.x) * step(q.x, -0.02);
+    float trail = (1.0 - smoothstep(0.0, width, abs(q.y))) * smoothstep(-0.55, -0.02, q.x) * step(q.x, -0.02);
     color = mix(color, vec3(1.0), trail * 0.75);
 
     float side = abs(q.y);
@@ -203,7 +203,7 @@ const skyFragmentShader = `
     float wings = max(abs(q.x + side * 0.7) - 0.0045 + side * 0.1, side - 0.021);
     float tail = max(abs(q.x + 0.016 + side * 0.7) - 0.003, side - 0.008);
     float plane = min(body, min(wings, tail));
-    return mix(color, vec3(0.99, 0.8, 0.16), smoothstep(0.002, -0.001, plane));
+    return mix(color, vec3(0.99, 0.8, 0.16), 1.0 - smoothstep(-0.001, 0.002, plane));
   }
 
   vec3 daySky(vec2 shift) {
@@ -214,11 +214,11 @@ const skyFragmentShader = `
 
     // Grey clouds behind white ones, a second apart, as in the theme button.
     float back = clouds(far + vec2(0.035 - 0.05 * sway(time - 1.0), -0.045));
-    color = mix(color, vec3(0.76, 0.84, 0.93), smoothstep(0.003, -0.003, back));
+    color = mix(color, vec3(0.76, 0.84, 0.93), 1.0 - smoothstep(-0.003, 0.003, back));
     float front = clouds(near - vec2(0.05 * sway(time), 0.0));
     color *= 1.0 - 0.1 * exp(-max(front, 0.0) * 40.0);
-    vec3 white = mix(vec3(0.9, 0.945, 0.99), vec3(1.0), smoothstep(0.0, -0.06, front));
-    return mix(color, white, smoothstep(0.003, -0.003, front));
+    vec3 white = mix(vec3(0.9, 0.945, 0.99), vec3(1.0), 1.0 - smoothstep(-0.06, 0.0, front));
+    return mix(color, white, 1.0 - smoothstep(-0.003, 0.003, front));
   }
 
   void main() {
@@ -233,7 +233,7 @@ const skyFragmentShader = `
       color = mix(color, daySky(shift), smoothstep(0.1, 0.85, day));
       float dawn = 4.0 * light * (1.0 - light);
       vec3 warm = mix(vec3(1.0, 0.45, 0.2), vec3(0.75, 0.25, 0.6), smoothstep(0.0, 0.8, vUv.y));
-      color = mix(color, warm, dawn * 0.6 * smoothstep(1.0, 0.0, vUv.y));
+      color = mix(color, warm, dawn * 0.6 * (1.0 - smoothstep(0.0, 1.0, vUv.y)));
     }
 
     // Darker towards the edges, so the lit rim of the card stands out.
