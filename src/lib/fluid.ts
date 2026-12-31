@@ -241,6 +241,7 @@ export function startFluid(host: HTMLElement): () => void {
   let pointer: Point | null = null; // where the pointer is
   let trail: Point | null = null; // the end of the splash, just behind it
   let click: Point | null = null; // a click waiting to burst
+  let activeTouchId: number | null = null;
   let hue = Math.random();
 
   function draw(name: Shader, target: Target | null, values: Values) {
@@ -413,10 +414,13 @@ export function startFluid(host: HTMLElement): () => void {
     frame = resting ? 0 : requestAnimationFrame(tick);
   }
 
-  const position = ({ clientX, clientY }: PointerEvent): Point => [
-    clientX / innerWidth,
-    1 - clientY / innerHeight,
-  ];
+  const position = ({
+    clientX,
+    clientY,
+  }: {
+    clientX: number;
+    clientY: number;
+  }): Point => [clientX / innerWidth, 1 - clientY / innerHeight];
 
   function wake() {
     lastMove = performance.now();
@@ -426,14 +430,49 @@ export function startFluid(host: HTMLElement): () => void {
   }
 
   function onDown(event: PointerEvent) {
+    if (event.pointerType === "touch") return;
     pointer = trail = click = position(event);
     wake();
   }
 
   function onMove(event: PointerEvent) {
+    if (event.pointerType === "touch") return;
     pointer = position(event);
     trail ??= pointer;
     wake();
+  }
+
+  function onTouchStart(event: TouchEvent) {
+    if (activeTouchId !== null) return;
+    const touch = event.changedTouches[0];
+    if (!touch) return;
+    activeTouchId = touch.identifier;
+    pointer = trail = click = position(touch);
+    wake();
+  }
+
+  function onTouchMove(event: TouchEvent) {
+    if (activeTouchId === null) return;
+    const touch = Array.from(event.changedTouches).find(
+      (item) => item.identifier === activeTouchId,
+    );
+    if (!touch) return;
+    pointer = position(touch);
+    trail ??= pointer;
+    wake();
+  }
+
+  function onTouchEnd(event: TouchEvent) {
+    if (
+      activeTouchId === null ||
+      !Array.from(event.changedTouches).some(
+        (touch) => touch.identifier === activeTouchId,
+      )
+    ) {
+      return;
+    }
+    activeTouchId = null;
+    pointer = trail = null;
   }
 
   function onLeave() {
@@ -452,6 +491,10 @@ export function startFluid(host: HTMLElement): () => void {
   window.addEventListener("resize", resize, options);
   window.addEventListener("pointerdown", onDown, options);
   window.addEventListener("pointermove", onMove, options);
+  window.addEventListener("touchstart", onTouchStart, options);
+  window.addEventListener("touchmove", onTouchMove, options);
+  window.addEventListener("touchend", onTouchEnd, options);
+  window.addEventListener("touchcancel", onTouchEnd, options);
   document.documentElement.addEventListener("pointerleave", onLeave, options);
   canvas.addEventListener("webglcontextlost", onLost, options);
 

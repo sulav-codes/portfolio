@@ -569,28 +569,45 @@ function Scene({ isDay }: { isDay: boolean }) {
 
 export function ThreeJSPhoto() {
   const { resolvedTheme } = useTheme();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(true);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !("IntersectionObserver" in window)) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsVisible(entry.isIntersecting);
+    });
+    observer.observe(container);
+
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <Canvas
-      camera={{ position: [0, 0.2, 5], fov: 45 }}
-      dpr={Math.min(
-        typeof window !== "undefined" ? window.devicePixelRatio : 1,
-        1.5,
-      )}
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "block",
-        margin: 0,
-        padding: 0,
-      }}
-      gl={{
-        antialias: true,
-        alpha: true,
-        powerPreference: "high-performance",
-      }}
-    >
-      <Scene isDay={resolvedTheme === "light"} />
-    </Canvas>
+    <div ref={containerRef} className="h-full w-full">
+      <Canvas
+        camera={{ position: [0, 0.2, 5], fov: 45 }}
+        dpr={Math.min(
+          typeof window !== "undefined" ? window.devicePixelRatio : 1,
+          1.5,
+        )}
+        frameloop={isVisible ? "always" : "demand"}
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "block",
+          margin: 0,
+          padding: 0,
+        }}
+        gl={{
+          antialias: true,
+          alpha: true,
+          powerPreference: "high-performance",
+        }}
+      >
+        <Scene isDay={resolvedTheme === "light"} />
+      </Canvas>
+    </div>
   );
 }

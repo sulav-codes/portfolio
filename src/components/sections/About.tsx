@@ -75,10 +75,9 @@ const skillChipVariants = {
     scale: 1,
     y: 0,
     transition: {
-      type: "spring" as const,
-      stiffness: 200,
-      damping: 20,
-      // A spring would overshoot and make the chip flicker as it fades in.
+      type: "tween" as const,
+      duration: 0.35,
+      ease: "easeOut" as const,
       opacity: { duration: 0.3, ease: "easeOut" as const },
     },
   },
