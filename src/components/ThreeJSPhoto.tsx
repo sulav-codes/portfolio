@@ -17,11 +17,15 @@ interface PhotoDisplayProps {
 }
 
 // Spinning sphere at bottom
-function SpinningSphere() {
+function SpinningSphere({
+  animateContinuously,
+}: {
+  animateContinuously: boolean;
+}) {
   const meshRef = useRef<THREE.Mesh>(null);
 
   useFrame((state, delta) => {
-    if (meshRef.current) {
+    if (animateContinuously && meshRef.current) {
       meshRef.current.rotation.y += delta * 0.5;
       meshRef.current.rotation.x =
         Math.sin(state.clock.elapsedTime * 0.3) * 0.1;
@@ -398,10 +402,14 @@ function NeonOutline({
   distance,
   active,
   day,
+  allowAnimation,
+  demandMode,
 }: {
   distance: THREE.Texture;
   active: boolean;
   day: Uniform;
+  allowAnimation: boolean;
+  demandMode: boolean;
 }) {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
   const [alwaysOn] = useState(() =>
@@ -417,11 +425,14 @@ function NeonOutline({
     fragmentShader: outlineFragmentShader,
   }));
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const strength = materialRef.current?.uniforms.strength;
-    if (!strength) return;
+    if (!strength || !allowAnimation) return;
     const target = active || alwaysOn.matches ? 1 : 0;
     strength.value = THREE.MathUtils.damp(strength.value, target, 10, delta);
+    if (demandMode && Math.abs(target - strength.value) > 0.001) {
+      state.invalidate();
+    }
   });
 
   return (
@@ -438,7 +449,17 @@ function NeonOutline({
 }
 
 // Floating card above, with the person set into its surface
-function PhotoCard({ imageUrl, isDay }: PhotoDisplayProps) {
+function PhotoCard({
+  imageUrl,
+  isDay,
+  animateContinuously,
+  allowAnimation,
+  demandMode,
+}: PhotoDisplayProps & {
+  animateContinuously: boolean;
+  allowAnimation: boolean;
+  demandMode: boolean;
+}) {
   const cardRef = useRef<THREE.Mesh>(null);
   const [hovered, setHovered] = useState(false);
   const photo = usePhoto(imageUrl);
@@ -461,13 +482,16 @@ function PhotoCard({ imageUrl, isDay }: PhotoDisplayProps) {
 
   useFrame((state, delta) => {
     if (!cardRef.current) return;
+    if (!allowAnimation && !animateContinuously) return;
     const time = state.clock.elapsedTime;
-    cardRef.current.position.y = Math.sin(time * 0.8) * 0.1;
-    cardRef.current.rotation.y = hovered ? Math.sin(time * 2) * 0.1 : 0;
-    cardRef.current.rotation.z = Math.sin(time) * 0.05;
+    if (animateContinuously) {
+      cardRef.current.position.y = Math.sin(time * 0.8) * 0.1;
+      cardRef.current.rotation.y = hovered ? Math.sin(time * 2) * 0.1 : 0;
+      cardRef.current.rotation.z = Math.sin(time) * 0.05;
+    }
 
     const uniforms = edgeRef.current?.uniforms;
-    if (!uniforms || !photo) return;
+    if (!uniforms || !photo || !allowAnimation) return;
     uniforms.time.value = time;
     uniforms.strength.value = THREE.MathUtils.damp(
       uniforms.strength.value,
@@ -484,6 +508,14 @@ function PhotoCard({ imageUrl, isDay }: PhotoDisplayProps) {
       0,
       1,
     );
+    if (
+      demandMode &&
+      (Math.abs(uniforms.strength.value - (hovered ? 1 : 0)) > 0.001 ||
+        uniforms.reveal.value < 1 ||
+        Math.abs(uniforms.day.value - (isDay ? 1 : 0)) > 0.001)
+    ) {
+      state.invalidate();
+    }
   });
 
   return (
@@ -518,6 +550,8 @@ function PhotoCard({ imageUrl, isDay }: PhotoDisplayProps) {
           distance={photo.distance}
           active={hovered}
           day={edge.day}
+          allowAnimation={allowAnimation}
+          demandMode={demandMode}
         />
       )}
 
@@ -538,7 +572,17 @@ function PhotoCard({ imageUrl, isDay }: PhotoDisplayProps) {
   );
 }
 
-function Scene({ isDay }: { isDay: boolean }) {
+function Scene({
+  isDay,
+  isMobile,
+  allowAnimation,
+}: {
+  isDay: boolean;
+  isMobile: boolean;
+  allowAnimation: boolean;
+}) {
+  const animateContinuously = allowAnimation && !isMobile;
+
   return (
     <>
       <ambientLight intensity={0.6} />
@@ -552,8 +596,14 @@ function Scene({ isDay }: { isDay: boolean }) {
         color="#fbbf24"
       />
 
-      <SpinningSphere />
-      <PhotoCard imageUrl="/profile.png" isDay={isDay} />
+      <SpinningSphere animateContinuously={animateContinuously} />
+      <PhotoCard
+        imageUrl="/profile.png"
+        isDay={isDay}
+        animateContinuously={animateContinuously}
+        allowAnimation={allowAnimation}
+        demandMode={isMobile}
+      />
 
       <OrbitControls
         enableZoom={false}
@@ -570,19 +620,49 @@ function Scene({ isDay }: { isDay: boolean }) {
 export function ThreeJSPhoto() {
   const { resolvedTheme } = useTheme();
   const containerRef = useRef<HTMLDivElement>(null);
-  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      !("IntersectionObserver" in window),
+  );
+  const [isPageVisible, setIsPageVisible] = useState(true);
+  const [isMobile, setIsMobile] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: coarse) and (hover: none)").matches,
+  );
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || !("IntersectionObserver" in window)) return;
+    if (!container) return;
+    if (!("IntersectionObserver" in window)) return;
 
     const observer = new IntersectionObserver(([entry]) => {
-      setIsVisible(entry.isIntersecting);
+      setIsVisible(entry.isIntersecting && entry.intersectionRatio > 0);
     });
     observer.observe(container);
 
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    const mobileQuery = window.matchMedia("(pointer: coarse) and (hover: none)");
+    const updateDeviceMode = () => setIsMobile(mobileQuery.matches);
+    const updatePageVisibility = () =>
+      setIsPageVisible(document.visibilityState === "visible");
+
+    updateDeviceMode();
+    updatePageVisibility();
+    mobileQuery.addEventListener("change", updateDeviceMode);
+    document.addEventListener("visibilitychange", updatePageVisibility);
+
+    return () => {
+      mobileQuery.removeEventListener("change", updateDeviceMode);
+      document.removeEventListener("visibilitychange", updatePageVisibility);
+    };
+  }, []);
+
+  const allowAnimation = isVisible && isPageVisible;
 
   return (
     <div ref={containerRef} className="h-full w-full">
@@ -590,9 +670,9 @@ export function ThreeJSPhoto() {
         camera={{ position: [0, 0.2, 5], fov: 45 }}
         dpr={Math.min(
           typeof window !== "undefined" ? window.devicePixelRatio : 1,
-          1.5,
+          isMobile ? 1.25 : 1.5,
         )}
-        frameloop={isVisible ? "always" : "demand"}
+        frameloop={isMobile || !allowAnimation ? "demand" : "always"}
         style={{
           width: "100%",
           height: "100%",
@@ -601,12 +681,16 @@ export function ThreeJSPhoto() {
           padding: 0,
         }}
         gl={{
-          antialias: true,
+          antialias: !isMobile,
           alpha: true,
           powerPreference: "high-performance",
         }}
       >
-        <Scene isDay={resolvedTheme === "light"} />
+        <Scene
+          isDay={resolvedTheme === "light"}
+          isMobile={isMobile}
+          allowAnimation={allowAnimation}
+        />
       </Canvas>
     </div>
   );

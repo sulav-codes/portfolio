@@ -1,7 +1,3 @@
-// Splash cursor: colour stirred by the pointer, as a small fluid simulation on the GPU.
-// Each frame moves the smoke along a velocity field, adds swirl, then removes
-// divergence so the flow behaves like a liquid instead of spreading out.
-
 const SETTINGS = {
   colors: "site" as "site" | "rainbow", // the site's primary colour, or every colour
   flowSize: 128, // grid cells along the short side for movement
@@ -199,7 +195,7 @@ function createTarget(
   return { texture, buffer, width, height };
 }
 
-/** The colour of the host element, which the stylesheet sets for each theme. */
+// The colour of the host element, which the stylesheet sets for each theme
 function siteColor(host: HTMLElement) {
   const channels = getComputedStyle(host).color.match(/[\d.]+/g) ?? [];
   return channels.slice(0, 3).map((channel) => Number(channel) / 255);
@@ -213,8 +209,11 @@ function rainbow(hue: number) {
   });
 }
 
-/** Starts the smoke inside `host` and returns a function that removes it. */
+// Starts the smoke inside `host` and returns a function that removes it.
 export function startFluid(host: HTMLElement): () => void {
+  const settings = window.matchMedia("(pointer: coarse)").matches
+    ? { ...SETTINGS, flowSize: 96, smokeSize: 480, pressureSteps: 12 }
+    : SETTINGS;
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("webgl2", {
     depth: false,
@@ -295,7 +294,7 @@ export function startFluid(host: HTMLElement): () => void {
         Math.round(height * scale),
       );
     };
-    const { flowSize, smokeSize } = SETTINGS;
+    const { flowSize, smokeSize } = settings;
     return {
       flow: [make(flowSize), make(flowSize)],
       pressure: [make(flowSize), make(flowSize)],
@@ -317,15 +316,15 @@ export function startFluid(host: HTMLElement): () => void {
   function splash(from: Point, to: Point, amount: number, colorHue: number) {
     const { flow, smoke } = targets;
     const aspect = canvas.width / canvas.height;
-    const path = { from, to, aspect, radius: SETTINGS.radius };
-    const { force } = SETTINGS;
+    const path = { from, to, aspect, radius: settings.radius };
+    const { force } = settings;
     const push = [
       (to[0] - from[0]) * aspect * force,
       (to[1] - from[1]) * force,
       0,
     ];
     const color =
-      SETTINGS.colors === "site" ? siteColor(host) : rainbow(colorHue);
+      settings.colors === "site" ? siteColor(host) : rainbow(colorHue);
     update("stroke", "flow", { ...path, source: flow[0], value: push });
     update("stroke", "smoke", {
       ...path,
@@ -340,7 +339,7 @@ export function startFluid(host: HTMLElement): () => void {
     const aspect = canvas.width / canvas.height;
 
     if (pointer && trail) {
-      const ease = 1 - Math.exp(-SETTINGS.follow * dt);
+      const ease = 1 - Math.exp(-settings.follow * dt);
       const from = trail;
       trail = [
         from[0] + (pointer[0] - from[0]) * ease,
@@ -351,7 +350,7 @@ export function startFluid(host: HTMLElement): () => void {
         trail[1] - from[1],
       );
       hue = (hue + distance * 0.35) % 1;
-      const amount = SETTINGS.strength * (1 - Math.exp(-distance * 200));
+      const amount = settings.strength * (1 - Math.exp(-distance * 200));
       splash(from, trail, amount, hue);
     }
 
@@ -361,7 +360,7 @@ export function startFluid(host: HTMLElement): () => void {
       splash(
         click,
         [click[0] + nudge(), click[1] + nudge()],
-        SETTINGS.strength * 8,
+        settings.strength * 8,
         hue,
       );
       click = null;
@@ -372,11 +371,11 @@ export function startFluid(host: HTMLElement): () => void {
       cell,
       flow: flow[0],
       curl: curl[0],
-      strength: SETTINGS.swirl,
+      strength: settings.swirl,
       dt,
     });
     draw("divergence", divergence[0], { cell, flow: flow[0] });
-    for (let i = 0; i < SETTINGS.pressureSteps; i++) {
+    for (let i = 0; i < settings.pressureSteps; i++) {
       update("pressure", "pressure", {
         cell,
         pressure: pressure[0],
@@ -389,14 +388,14 @@ export function startFluid(host: HTMLElement): () => void {
       source: flow[0],
       flow: flow[0],
       dt,
-      fade: SETTINGS.flowFade,
+      fade: settings.flowFade,
     });
     update("advect", "smoke", {
       cell,
       source: smoke[0],
       flow: flow[0],
       dt,
-      fade: SETTINGS.smokeFade,
+      fade: settings.smokeFade,
     });
   }
 
@@ -404,7 +403,7 @@ export function startFluid(host: HTMLElement): () => void {
     const dt = Math.min((time - lastTime) / 1000, 1 / 30);
     lastTime = time;
     step(dt);
-    const resting = time - lastMove > SETTINGS.restAfter * 1000;
+    const resting = time - lastMove > settings.restAfter * 1000;
     const dark = document.documentElement.classList.contains("dark");
     draw("show", null, {
       cell: [1 / canvas.width, 1 / canvas.height],

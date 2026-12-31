@@ -250,14 +250,24 @@ html {
 }
 
 body {
-  background: var(--bg-gradient);
-  background-attachment: fixed;
+  background: transparent;
   color: hsl(var(--foreground));
   font-family: "Inter", Arial, Helvetica, sans-serif;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   min-height: 100vh;
   position: relative;
+  isolation: isolate;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg-gradient);
+  pointer-events: none;
+  transform: translateZ(0);
 }
 
 /* Prevent horizontal scroll on mobile */
