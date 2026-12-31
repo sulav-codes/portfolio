@@ -190,31 +190,10 @@ const skyFragmentShader = `
     return smoothstep(0.8, 1.0, t) - 1.0;
   }
 
-  // A small plane, like the one in the site's logo, with a trail behind it.
-  vec3 addPlane(vec3 color, vec2 p) {
-    float flight = mod(time + 17.0, 24.0) / 10.0;
-    if (flight > 1.6) return color;
-    vec2 heading = normalize(vec2(1.0, 0.3));
-    vec2 q = p - (vec2(-0.1, 0.56) + heading * flight * 1.3);
-    q = vec2(dot(q, heading), dot(q, vec2(-heading.y, heading.x)));
-
-    float width = 0.0025 + 0.012 * clamp(-q.x, 0.0, 1.0);
-    float trail = (1.0 - smoothstep(0.0, width, abs(q.y))) * smoothstep(-0.55, -0.02, q.x) * step(q.x, -0.02);
-    color = mix(color, vec3(1.0), trail * 0.75);
-
-    float side = abs(q.y);
-    float body = length(vec2(max(abs(q.x) - 0.017, 0.0), q.y)) - 0.0035;
-    float wings = max(abs(q.x + side * 0.7) - 0.0045 + side * 0.1, side - 0.021);
-    float tail = max(abs(q.x + 0.016 + side * 0.7) - 0.003, side - 0.008);
-    float plane = min(body, min(wings, tail));
-    return mix(color, vec3(0.99, 0.8, 0.16), 1.0 - smoothstep(-0.001, 0.002, plane));
-  }
-
   vec3 daySky(vec2 shift) {
     vec2 near = vUv + shift * 0.05;
     vec2 far = vUv + shift * 0.1;
     vec3 color = mix(vec3(0.42, 0.74, 1.0), vec3(0.1, 0.5, 0.95), smoothstep(0.1, 1.0, vUv.y));
-    color = addPlane(color, near);
 
     // Grey clouds behind white ones, a second apart, as in the theme button.
     float back = clouds(far + vec2(0.035 - 0.05 * sway(time - 1.0), -0.045));
